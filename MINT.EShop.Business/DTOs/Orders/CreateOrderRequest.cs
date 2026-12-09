@@ -10,6 +10,7 @@ namespace MINT.EShop.Business.DTOs.Orders
         /// <summary>
         /// Список товарів у замовленні.
         /// </summary>
+        [MinLength(1, ErrorMessage = "At least one order item is required.")]
         public required IReadOnlyList<CreateOrderItemRequest> OrderItems { get; init; }
 
         /// <summary>

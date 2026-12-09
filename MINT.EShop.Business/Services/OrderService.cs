@@ -9,7 +9,7 @@ namespace MINT.EShop.Business.Services
 {
     public class OrderService(IUnitOfWork unitOfWork) : IOrderService
     {
-        public async Task<OrderResponse> CreateAsync(Guid userId ,CreateOrderRequest request)
+        public async Task<OrderResponse> CreateAsync(Guid userId, CreateOrderRequest request)
         {
             // TODO: Додати логіку знижок
             // TODO: У методі створення замовлення додати логіку щоб не було можливості
@@ -79,28 +79,7 @@ namespace MINT.EShop.Business.Services
             await unitOfWork.CompleteAsync();
 
             // Повертаємо відповідь з даними створеного замовлення
-            return new OrderResponse
-            {
-                Id = order.Id,
-                ClientId = order.ClientAccountId,
-                OrderDate = order.OrderDate,
-                TotalAmount = order.TotalAmount,
-                Status = order.Status,
-                Region = order.Region,
-                City = order.City,
-                DeliveryService = order.DeliveryService,
-                DeliveryPoint = order.DeliveryPoint,
-                PaymentMethod = order.PaymentMethod,
-                RecipientPhone = order.RecipientPhone,
-                OrderItems = [.. order.OrderItems.Select(oi => new OrderItemResponse
-                {
-                    Id = oi.Id,
-                    ProductId = oi.ProductId,
-                    Quantity = oi.Quantity,
-                    UnitPrice = oi.UnitPrice,
-                    Discount = oi.Discount
-                })]
-            };
+            return CreateOrderResponse(order);
         }
 
         public async Task<IEnumerable<OrderResponse>> GetAllAsync(Guid? clientAccountId, GetOrdersFilter filter)
@@ -109,28 +88,7 @@ namespace MINT.EShop.Business.Services
             var orders = await unitOfWork.Orders.GetAllAsync(clientAccountId, filter.Status);
 
             // Формуємо та повертаємо послідовність відповідей з даними замовлень
-            return orders.Select(order => new OrderResponse
-            {
-                Id = order.Id,
-                ClientId = order.ClientAccountId,
-                OrderDate = order.OrderDate,
-                TotalAmount = order.TotalAmount,
-                Status = order.Status,
-                Region = order.Region,
-                City = order.City,
-                DeliveryService = order.DeliveryService,
-                DeliveryPoint = order.DeliveryPoint,
-                PaymentMethod = order.PaymentMethod,
-                RecipientPhone = order.RecipientPhone,
-                OrderItems = [.. order.OrderItems.Select(oi => new OrderItemResponse
-                {
-                    Id = oi.Id,
-                    ProductId = oi.ProductId,
-                    Quantity = oi.Quantity,
-                    UnitPrice = oi.UnitPrice,
-                    Discount = oi.Discount
-                })]
-            });
+            return orders.Select(order => CreateOrderResponse(order));
         }
 
         public async Task<OrderResponse?> GetByIdAsync(Guid clientAccountId, Guid orderId, Role userRole)
@@ -146,28 +104,7 @@ namespace MINT.EShop.Business.Services
             }
 
             // Формуємо та повертаємо відповідь з даними замовлення
-            return new OrderResponse
-            {
-                Id = order.Id,
-                ClientId = order.ClientAccountId,
-                OrderDate = order.OrderDate,
-                TotalAmount = order.TotalAmount,
-                Status = order.Status,
-                Region = order.Region,
-                City = order.City,
-                DeliveryService = order.DeliveryService,
-                DeliveryPoint = order.DeliveryPoint,
-                PaymentMethod = order.PaymentMethod,
-                RecipientPhone = order.RecipientPhone,
-                OrderItems = [.. order.OrderItems.Select(oi => new OrderItemResponse
-                {
-                    Id = oi.Id,
-                    ProductId = oi.ProductId,
-                    Quantity = oi.Quantity,
-                    UnitPrice = oi.UnitPrice,
-                    Discount = oi.Discount
-                })]
-            };
+            return CreateOrderResponse(order);
         }
 
         public async Task<bool> UpdateStatusAsync(Guid orderId, OrderStatus newStatus)
@@ -208,19 +145,17 @@ namespace MINT.EShop.Business.Services
                 throw new UnauthorizedAccessException("You do not have permission to cancel this order.");
             }
 
-            if (order.Status == OrderStatus.Paid)
-            {
-                throw new InvalidOperationException("You can`t cancel this order.");
-            }
-
             // Повторне скасування нічого не змінює
             if (order.Status == OrderStatus.Cancelled) return true;
 
-            // Замовлення ще не відправлено: повертаємо товари на склад
-            if (order.Status == OrderStatus.Pending)
+            // Замовлення можна скасувати лише якщо воно ще не відправлене та не оплачене
+            if (order.Status != OrderStatus.Pending)
             {
-                await RestockAsync(order);
+                throw new InvalidOperationException("You can't cancel this order.");
             }
+
+            // Замовлення ще не відправлено: повертаємо товари на склад
+            await RestockAsync(order);
 
             // Скасовуємо замовлення
             order.Status = OrderStatus.Cancelled;
@@ -258,28 +193,7 @@ namespace MINT.EShop.Business.Services
             await unitOfWork.CompleteAsync();
 
             // Формуємо та повертаємо відповідь з даними замовлення
-            return new OrderResponse
-            {
-                Id = order.Id,
-                ClientId = order.ClientAccountId,
-                OrderDate = order.OrderDate,
-                TotalAmount = order.TotalAmount,
-                Status = order.Status,
-                Region = order.Region,
-                City = order.City,
-                DeliveryService = order.DeliveryService,
-                DeliveryPoint = order.DeliveryPoint,
-                PaymentMethod = order.PaymentMethod,
-                RecipientPhone = order.RecipientPhone,
-                OrderItems = [.. order.OrderItems.Select(oi => new OrderItemResponse
-                {
-                    Id = oi.Id,
-                    ProductId = oi.ProductId,
-                    Quantity = oi.Quantity,
-                    UnitPrice = oi.UnitPrice,
-                    Discount = oi.Discount
-                })]
-            };
+            return CreateOrderResponse(order);
         }
 
         public async Task<OrderResponse?> DecreaseOrderItemQuantityAsync(Guid orderId, Guid orderItemId)
@@ -315,28 +229,7 @@ namespace MINT.EShop.Business.Services
             await unitOfWork.CompleteAsync();
 
             // Формуємо та повертаємо відповідь з даними замовлення
-            return new OrderResponse
-            {
-                Id = order.Id,
-                ClientId = order.ClientAccountId,
-                OrderDate = order.OrderDate,
-                TotalAmount = order.TotalAmount,
-                Status = order.Status,
-                Region = order.Region,
-                City = order.City,
-                DeliveryService = order.DeliveryService,
-                DeliveryPoint = order.DeliveryPoint,
-                PaymentMethod = order.PaymentMethod,
-                RecipientPhone = order.RecipientPhone,
-                OrderItems = [.. order.OrderItems.Select(oi => new OrderItemResponse
-                {
-                    Id = oi.Id,
-                    ProductId = oi.ProductId,
-                    Quantity = oi.Quantity,
-                    UnitPrice = oi.UnitPrice,
-                    Discount = oi.Discount
-                })]
-            };
+            return CreateOrderResponse(order);
         }
 
         public async Task<OrderResponse?> AddOrderItemAsync(Guid orderId, CreateOrderItemRequest orderItemRequest)
@@ -390,28 +283,7 @@ namespace MINT.EShop.Business.Services
             await unitOfWork.CompleteAsync();
 
             // Формуємо та повертаємо відповідь з даними замовлення
-            return new OrderResponse
-            {
-                Id = order.Id,
-                ClientId = order.ClientAccountId,
-                OrderDate = order.OrderDate,
-                TotalAmount = order.TotalAmount,
-                Status = order.Status,
-                Region = order.Region,
-                City = order.City,
-                DeliveryService = order.DeliveryService,
-                DeliveryPoint = order.DeliveryPoint,
-                PaymentMethod = order.PaymentMethod,
-                RecipientPhone = order.RecipientPhone,
-                OrderItems = [.. order.OrderItems.Select(oi => new OrderItemResponse
-                {
-                    Id = oi.Id,
-                    ProductId = oi.ProductId,
-                    Quantity = oi.Quantity,
-                    UnitPrice = oi.UnitPrice,
-                    Discount = oi.Discount
-                })]
-            };
+            return CreateOrderResponse(order);
         }
 
         public async Task<bool> DeleteOrderItemAsync(Guid orderId, Guid orderItemId)
@@ -458,5 +330,28 @@ namespace MINT.EShop.Business.Services
                 }
             }
         }
+
+        private static OrderResponse CreateOrderResponse(Order order) => new()
+        {
+            Id = order.Id,
+            ClientId = order.ClientAccountId,
+            OrderDate = order.OrderDate,
+            TotalAmount = order.TotalAmount,
+            Status = order.Status,
+            Region = order.Region,
+            City = order.City,
+            DeliveryService = order.DeliveryService,
+            DeliveryPoint = order.DeliveryPoint,
+            PaymentMethod = order.PaymentMethod,
+            RecipientPhone = order.RecipientPhone,
+            OrderItems = [.. order.OrderItems.Select(oi => new OrderItemResponse
+                {
+                    Id = oi.Id,
+                    ProductId = oi.ProductId,
+                    Quantity = oi.Quantity,
+                    UnitPrice = oi.UnitPrice,
+                    Discount = oi.Discount
+                })]
+        };
     }
 }
