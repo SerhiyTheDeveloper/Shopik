@@ -23,12 +23,7 @@ namespace MINT.EShop.Business.Services
             await unitOfWork.CompleteAsync();
 
             // Повертаємо відповідь у форматі CategoryResponse
-            return new CategoryResponse
-            {
-                Id = category.Id,
-                Name = category.Name,
-                Slug = category.Slug
-            };
+            return CreateCategoryResponse(category);
         }
 
         public async Task<bool> DeleteAsync(Guid id)
@@ -51,12 +46,7 @@ namespace MINT.EShop.Business.Services
             var categories = await unitOfWork.Categories.GetAllAsync();
 
             // Повертаємо послідовність категорій у форматі CategoryResponse
-            return categories.Select(c => new CategoryResponse
-            {
-                Id = c.Id,
-                Name = c.Name,
-                Slug = c.Slug
-            });
+            return categories.Select(CreateCategoryResponse);
         }
 
         public async Task<CategoryResponse?> GetByIdAsync(Guid id)
@@ -68,12 +58,7 @@ namespace MINT.EShop.Business.Services
             if (category == null) return null;
 
             // Повертаємо відповідь у форматі CategoryResponse
-            return new CategoryResponse
-            {
-                Id = category.Id,
-                Name = category.Name,
-                Slug = category.Slug
-            };
+            return CreateCategoryResponse(category);
         }
 
         public async Task<CategoryResponse?> UpdateAsync(Guid id, UpdateCategoryRequest request)
@@ -91,12 +76,14 @@ namespace MINT.EShop.Business.Services
             await unitOfWork.CompleteAsync();
 
             // Повертаємо оновлену категорію у форматі CategoryResponse
-            return new CategoryResponse()
-            {
-                Id = existingCategory.Id,
-                Name = existingCategory.Name,
-                Slug = existingCategory.Slug
-            };
+            return CreateCategoryResponse(existingCategory);
         }
+
+        private static CategoryResponse CreateCategoryResponse(Category category) => new()
+        {
+            Id = category.Id,
+            Name = category.Name,
+            Slug = category.Slug
+        };
     }
 }

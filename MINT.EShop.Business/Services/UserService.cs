@@ -19,15 +19,7 @@ namespace MINT.EShop.Business.Services
             var users = await unitOfWork.Users.GetAllAsync();
             
             // Повертаємо їх у вигляді колекції UserResponse
-            return users.Select(user => new UserResponse
-            {
-                Id = user.Id,
-                Email = user.Email,
-                FirstName = user.FirstName,
-                LastName = user.LastName,
-                PhoneNumber = user.ClientAccount.PhoneNumber,
-                Role = user.Role
-            });
+            return users.Select(CreateUserResponse);
         }
 
         public async Task<UserResponse?> GetByIdAsync(Guid id)
@@ -37,15 +29,7 @@ namespace MINT.EShop.Business.Services
             if (user == null) return null;
 
             // Повертаємо користувача у вигляді UserResponse
-            return new UserResponse
-            {
-                Id = user.Id,
-                Email = user.Email,
-                FirstName = user.FirstName,
-                LastName = user.LastName,
-                PhoneNumber = user.ClientAccount.PhoneNumber,
-                Role = user.Role
-            };
+            return CreateUserResponse(user);
         }
 
         public async Task<RegisterResponse> RegisterAsync(RegisterRequest request)
@@ -89,6 +73,7 @@ namespace MINT.EShop.Business.Services
                 PhoneNumber = request.PhoneNumber
             };
         }
+
         public async Task<RegisterResponse> ResentCodeAsync(string email)
         {
             // Перевіряємо чи існує даний email
@@ -240,15 +225,7 @@ namespace MINT.EShop.Business.Services
             await unitOfWork.CompleteAsync();
 
             // Повертаємо оновленого користувача у вигляді UserResponse
-            return new UserResponse
-            {
-                Id = existingUser.Id,
-                Email = existingUser.Email,
-                FirstName = existingUser.FirstName,
-                LastName = existingUser.LastName,
-                PhoneNumber = existingUser.ClientAccount.PhoneNumber,
-                Role = existingUser.Role
-            };
+            return CreateUserResponse(existingUser);
         }
 
         public async Task<bool> DeleteAsync(Guid id)
@@ -308,5 +285,15 @@ namespace MINT.EShop.Business.Services
             await unitOfWork.CompleteAsync();
             return true;
         }
+
+        private static UserResponse CreateUserResponse(User user) => new()
+        {
+            Id = user.Id,
+            Email = user.Email,
+            FirstName = user.FirstName,
+            LastName = user.LastName,
+            PhoneNumber = user.ClientAccount.PhoneNumber,
+            Role = user.Role
+        };
     }
 }

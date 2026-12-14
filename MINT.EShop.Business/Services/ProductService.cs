@@ -34,17 +34,7 @@ namespace MINT.EShop.Business.Services
                 ?? throw new Exception("Failed to retrieve the created product.");
 
             // Повертаємо відповідь у форматі ProductResponse
-            return new ProductResponse
-            {
-                Id = createdProduct.Id,
-                Name = createdProduct.Name,
-                Description = createdProduct.Description,
-                Price = createdProduct.Price,
-                Stock = createdProduct.Stock,
-                Category = createdProduct.Category.Name,
-                Producer = createdProduct.Producer.Name,
-                ImageUrl = createdProduct.ImageUrl
-            };
+            return CreateProductResponse(createdProduct);
         }
 
         public async Task<bool> DeleteAsync(Guid id)
@@ -67,17 +57,7 @@ namespace MINT.EShop.Business.Services
             var products = await unitOfWork.Products.GetAllAsync(filter.MaxPrice, filter.MinPrice, filter.Category, filter.Producer);
 
             // Повертаємо послідовність продуктів у форматі ProductResponse
-            return products.Select(p => new ProductResponse
-            {
-                Id = p.Id,
-                Name = p.Name,
-                Description = p.Description,
-                Price = p.Price,
-                Stock = p.Stock,
-                Category = p.Category.Name,
-                Producer = p.Producer.Name,
-                ImageUrl = p.ImageUrl
-            });
+            return products.Select(CreateProductResponse);
         }
 
         public async Task<ProductResponse?> GetByIdAsync(Guid id)
@@ -89,17 +69,7 @@ namespace MINT.EShop.Business.Services
             if (product == null) return null;
 
             // Повертаємо відповідь у форматі ProductResponse
-            return new ProductResponse
-            {
-                Id = product.Id,
-                Name = product.Name,
-                Description = product.Description,
-                Price = product.Price,
-                Stock = product.Stock,
-                Category = product.Category.Name,
-                Producer = product.Producer.Name,
-                ImageUrl = product.ImageUrl
-            };
+            return CreateProductResponse(product);
         }
 
         public async Task<IEnumerable<ProductResponse>> GetByIdsAsync(IEnumerable<Guid> ids)
@@ -108,17 +78,7 @@ namespace MINT.EShop.Business.Services
             var products = await unitOfWork.Products.GetByIdsAsync(ids);
 
             // Повертаємо послідовність продуктів у форматі ProductResponse
-            return products.Select(p => new ProductResponse
-            {
-                Id = p.Id,
-                Name = p.Name,
-                Description = p.Description,
-                Price = p.Price,
-                Stock = p.Stock,
-                Category = p.Category.Name,
-                Producer = p.Producer.Name,
-                ImageUrl = p.ImageUrl
-            });
+            return products.Select(CreateProductResponse);
         }
 
         public async Task<ProductResponse?> UpdateAsync(Guid id, UpdateProductRequest request)
@@ -139,17 +99,19 @@ namespace MINT.EShop.Business.Services
             await unitOfWork.CompleteAsync();
 
             // Повертаємо оновлений продукт у форматі ProductResponse
-            return new ProductResponse()
-            {
-                Id = existingProduct.Id,
-                Name = existingProduct.Name,
-                Description = existingProduct.Description,
-                Price = existingProduct.Price,
-                Stock = existingProduct.Stock,
-                Category = existingProduct.Category.Name,
-                Producer = existingProduct.Producer.Name,
-                ImageUrl = existingProduct.ImageUrl
-            };
+            return CreateProductResponse(existingProduct);
         }
+
+        private static ProductResponse CreateProductResponse(Product product) => new()
+        {
+            Id = product.Id,
+            Name = product.Name,
+            Description = product.Description,
+            Price = product.Price,
+            Stock = product.Stock,
+            Category = product.Category.Name,
+            Producer = product.Producer.Name,
+            ImageUrl = product.ImageUrl
+        };
     }
 }

@@ -23,12 +23,7 @@ namespace MINT.EShop.Business.Services
             await unitOfWork.CompleteAsync();
 
             // Повертаємо відповідь у форматі ProducerResponse
-            return new ProducerResponse
-            {
-                Id = producer.Id,
-                Name = producer.Name,
-                Slug = producer.Slug
-            };
+            return CreateProducerResponse(producer);
         }
 
         public async Task<bool> DeleteAsync(Guid id)
@@ -51,12 +46,7 @@ namespace MINT.EShop.Business.Services
             var producers = await unitOfWork.Producers.GetAllAsync();
 
             // Повертаємо послідовність виробників у форматі ProducerResponse
-            return producers.Select(p => new ProducerResponse
-            {
-                Id = p.Id,
-                Name = p.Name,
-                Slug = p.Slug
-            });
+            return producers.Select(CreateProducerResponse);
         }
 
         public async Task<ProducerResponse?> GetByIdAsync(Guid id)
@@ -68,12 +58,7 @@ namespace MINT.EShop.Business.Services
             if (producer == null) return null;
 
             // Повертаємо відповідь у форматі ProducerResponse
-            return new ProducerResponse
-            {
-                Id = producer.Id,
-                Name = producer.Name,
-                Slug = producer.Slug
-            };
+            return CreateProducerResponse(producer);
         }
 
         public async Task<ProducerResponse?> UpdateAsync(Guid id, UpdateProducerRequest request)
@@ -91,12 +76,14 @@ namespace MINT.EShop.Business.Services
             await unitOfWork.CompleteAsync();
 
             // Повертаємо оновленого виробника у форматі ProducerResponse
-            return new ProducerResponse()
-            {
-                Id = existingProducer.Id,
-                Name = existingProducer.Name,
-                Slug = existingProducer.Slug
-            };
+            return CreateProducerResponse(existingProducer);
         }
+
+        private static ProducerResponse CreateProducerResponse(Producer producer) => new()
+        {
+            Id = producer.Id,
+            Name = producer.Name,
+            Slug = producer.Slug
+        };
     }
 }

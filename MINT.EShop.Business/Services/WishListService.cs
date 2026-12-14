@@ -17,7 +17,7 @@ namespace MINT.EShop.Business.Services
             var products = await unitOfWork.Products.GetByIdsAsync(items.Select(i => i.ProductId));
 
             // Повертаємо послідовність товарів у форматі ProductResponse
-            return products.Select(ToResponse);
+            return products.Select(CreateProductResponse);
         }
 
         public async Task<ProductResponse?> GetByIdAsync(Guid clientId, Guid productId)
@@ -31,7 +31,7 @@ namespace MINT.EShop.Business.Services
             if (product == null) return null;
 
             // Повертаємо товар у форматі ProductResponse
-            return ToResponse(product);
+            return CreateProductResponse(product);
         }
 
         public async Task AddAsync(Guid clientId, Guid productId)
@@ -68,7 +68,7 @@ namespace MINT.EShop.Business.Services
             await unitOfWork.CompleteAsync();
         }
 
-        private static ProductResponse ToResponse(Product product)
+        private static ProductResponse CreateProductResponse(Product product)
         {
             return new ProductResponse
             {
