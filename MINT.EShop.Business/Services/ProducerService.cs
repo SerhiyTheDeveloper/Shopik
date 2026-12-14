@@ -1,5 +1,4 @@
-﻿using MINT.EShop.Business.DTOs.Category;
-using MINT.EShop.Business.DTOs.Producers;
+﻿using MINT.EShop.Business.DTOs.Producers;
 using MINT.EShop.Business.Interfaces;
 using MINT.EShop.Core.Entities.Product;
 using MINT.EShop.Core.Interfaces;

@@ -1,13 +1,11 @@
-﻿using System.Security.Cryptography;
-using System.Text.Json;
-using System.Text.Json.Nodes;
-using Microsoft.Extensions.Caching.Distributed;
+﻿using Microsoft.Extensions.Caching.Distributed;
 using MINT.EShop.Business.DTOs.Identity;
 using MINT.EShop.Business.Interfaces;
-using MINT.EShop.Core.Entities;
 using MINT.EShop.Core.Entities.UserData;
 using MINT.EShop.Core.Enums;
 using MINT.EShop.Core.Interfaces;
+using System.Security.Cryptography;
+using System.Text.Json;
 
 namespace MINT.EShop.Business.Services
 {

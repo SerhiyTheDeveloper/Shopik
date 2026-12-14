@@ -11,11 +11,11 @@ using MINT.EShop.Core.Interfaces;
 using MINT.EShop.Infrastructure;
 using Serilog;
 using Serilog.Events;
+using Serilog.Sinks.SystemConsole.Themes;
 using System.Reflection;
 using System.Security.Claims;
 using System.Text;
 using System.Text.Json.Serialization;
-using Serilog.Sinks.SystemConsole.Themes;
 
 namespace MINT.EShop.API.Extensions
 {

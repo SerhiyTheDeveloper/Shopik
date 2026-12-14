@@ -7,7 +7,6 @@ using MINT.EShop.Core.Entities.UserData;
 using MINT.EShop.Core.Enums;
 using MINT.EShop.Core.Interfaces;
 using Moq;
-using System.Xml.Linq;
 
 namespace MINT.EShop.Business.Tests.Services
 {

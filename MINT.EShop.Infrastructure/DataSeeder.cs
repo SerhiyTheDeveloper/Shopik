@@ -1,6 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
-using MINT.EShop.Core.Entities;
 using MINT.EShop.Core.Entities.UserData;
 using MINT.EShop.Core.Enums;
 using MINT.EShop.Core.Interfaces;

@@ -1,5 +1,5 @@
-﻿using System.Text.Json.Serialization;
-using MINT.EShop.Core.Enums;
+﻿using MINT.EShop.Core.Enums;
+using System.Text.Json.Serialization;
 
 namespace MINT.EShop.Business.DTOs.Identity
 {

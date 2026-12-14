@@ -1,8 +1,8 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using MINT.EShop.API.Wrappers;
-using System.Net;
 using Npgsql;
+using System.Net;
 using System.Text.Json;
 
 namespace MINT.EShop.API.Middlewares

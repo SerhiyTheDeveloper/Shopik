@@ -1,6 +1,5 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using MINT.EShop.API.Wrappers;
-using MINT.EShop.Business.DTOs.OrderItems;
 using MINT.EShop.Business.DTOs.Orders;
 using MINT.EShop.Core.Entities.Product;
 using MINT.EShop.Core.Entities.UserData;
